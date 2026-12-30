@@ -11,72 +11,80 @@
 <meta property="og:description" content="Find passwords, API keys, tokens and personal details in a zip file or project folder before uploading it to GitHub.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f6f6f7;
+  --bg:#f4f5f7;
   --surface:#ffffff;
-  --soft:#f0f1f4;
-  --hover:#e7e9ef;
-  --border:#e1e3ea;
-  --border-strong:#c8cdd8;
-  --ink:#111318;
-  --ink-2:#383e4b;
-  --muted:#656e80;
-  --accent:#2f55d4;
-  --accent-hover:#2343b0;
-  --accent-soft:#edf1fd;
+  --soft:#f0f2f5;
+  --hover:#e8ecf1;
+  --border:#dfe3ea;
+  --border-strong:#c7ced8;
+  --ink:#111827;
+  --ink-2:#374151;
+  --text:#111827;
+  --muted:#64748b;
+  --accent:#2563eb;
+  --accent-hover:#1d4ed8;
+  --accent-soft:#eff6ff;
+  --accent-text:#1d4ed8;
   --accent-ink:#ffffff;
-  --crit:#d01b42;
-  --crit-soft:#fff0f3;
-  --crit-border:#fdc9d4;
-  --high:#d9500a;
-  --high-soft:#fff4ec;
-  --high-border:#fed5ba;
-  --med:#b07200;
-  --med-soft:#fef9e7;
-  --med-border:#f9e09b;
-  --low:#4d5f7a;
-  --low-soft:#f1f4f9;
-  --low-border:#d3dce8;
-  --ok:#17803d;
-  --ok-soft:#effbf3;
-  --ok-border:#b8e8c8;
-  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --on-accent:#ffffff;
+  --crit:#dc2626;
+  --crit-soft:#fef2f2;
+  --crit-border:#fecaca;
+  --high:#ea580c;
+  --high-soft:#fff7ed;
+  --high-border:#fed7aa;
+  --med:#b45309;
+  --med-soft:#fffbeb;
+  --med-border:#fde68a;
+  --low:#4f46e5;
+  --low-soft:#eef2ff;
+  --low-border:#c7d2fe;
+  --ok:#16a34a;
+  --ok-soft:#f0fdf4;
+  --ok-border:#bbf7d0;
+  --font-heading:'Inter',system-ui,-apple-system,sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,sans-serif;
+  --font:var(--font-body);
   --mono:"JetBrains Mono","Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
   --r-panel:12px;
   --r-ctl:8px;
   --r-sm:6px;
 }
 [data-theme="dark"]{
-  --bg:#0c0d10;
-  --surface:#14161b;
-  --soft:#0f1116;
-  --hover:#1d2028;
-  --border:#252934;
-  --border-strong:#353b4a;
-  --ink:#f1f3f7;
-  --ink-2:#c9ced8;
-  --muted:#8b93a5;
-  --accent:#6b8cff;
-  --accent-hover:#88a3ff;
-  --accent-soft:#162040;
-  --accent-ink:#0b0e16;
-  --crit:#ff6b8b;
-  --crit-soft:#2c1219;
-  --crit-border:#591c2b;
-  --high:#ff9452;
-  --high-soft:#2b190d;
-  --high-border:#5c3114;
-  --med:#f4c64b;
-  --med-soft:#29210b;
-  --med-border:#544314;
-  --low:#94a3b8;
-  --low-soft:#171c26;
-  --low-border:#2d3647;
+  --bg:#0f1117;
+  --surface:#171a22;
+  --soft:#1d212b;
+  --hover:#252a36;
+  --border:#2a303e;
+  --border-strong:#3a4254;
+  --ink:#f1f5f9;
+  --ink-2:#cbd5e1;
+  --text:#f1f5f9;
+  --muted:#94a3b8;
+  --accent:#2563eb;
+  --accent-hover:#1d4ed8;
+  --accent-soft:#172554;
+  --accent-text:#93c5fd;
+  --accent-ink:#ffffff;
+  --on-accent:#ffffff;
+  --crit:#f87171;
+  --crit-soft:#2b1619;
+  --crit-border:#5f272f;
+  --high:#fb923c;
+  --high-soft:#2b1e14;
+  --high-border:#5c3a21;
+  --med:#fbbf24;
+  --med-soft:#2a2414;
+  --med-border:#5c4c20;
+  --low:#818cf8;
+  --low-soft:#1e1e36;
+  --low-border:#3d3e72;
   --ok:#4ade80;
-  --ok-soft:#0d2617;
-  --ok-border:#17472a;
+  --ok-soft:#14291d;
+  --ok-border:#235338;
 }
 
 *{box-sizing:border-box}
@@ -119,7 +127,8 @@ svg.ic-xl{width:26px;height:26px}
   display:flex;
   align-items:center;
   gap:10px;
-  font-size:16px;
+  font-family:var(--font-heading);
+  font-size:17px;
   font-weight:700;
   letter-spacing:-0.02em;
   color:var(--ink);
@@ -132,7 +141,7 @@ svg.ic-xl{width:26px;height:26px}
   height:30px;
   border-radius:8px;
   background:var(--accent-soft);
-  color:var(--accent);
+  color:var(--accent-text);
   display:grid;
   place-items:center;
 }
@@ -183,7 +192,7 @@ svg.ic-xl{width:26px;height:26px}
 .btn.icon-only{width:36px;padding:0}
 .btn.sm{height:30px;padding:0 10px;font-size:12px;border-radius:var(--r-sm)}
 .btn.sm.icon-only{width:30px;padding:0}
-.btn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text)}
 
 /* Inputs */
 .input, .textarea, .select{
@@ -260,7 +269,7 @@ svg.ic-xl{width:26px;height:26px}
   border-radius:10px;
   background:var(--surface);
   border:1px solid var(--border);
-  color:var(--accent);
+  color:var(--accent-text);
   display:grid;
   place-items:center;
   flex-shrink:0;
@@ -335,12 +344,12 @@ svg.ic-xl{width:26px;height:26px}
   transition:background-color .15s,color .15s,border-color .15s;
 }
 .opt-tab:hover{background:var(--soft);color:var(--ink)}
-.opt-tab[aria-expanded="true"]{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.opt-tab[aria-expanded="true"]{background:var(--accent-soft);color:var(--accent-text);border-color:transparent}
 .opt-count{
   font-family:var(--mono);
   font-size:11px;
   font-weight:600;
-  color:var(--accent);
+  color:var(--accent-text);
 }
 .opt-pane{
   display:none;
@@ -459,7 +468,8 @@ svg.ic-xl{width:26px;height:26px}
   display:inline-flex;
   align-items:center;
   gap:8px;
-  font-size:13px;
+  font-family:var(--font-heading);
+  font-size:15px;
   font-weight:600;
   color:var(--ink);
 }
@@ -548,7 +558,7 @@ svg.ic-xl{width:26px;height:26px}
 .verdict-head.bad .verdict-ic{color:var(--crit);border-color:var(--crit-border)}
 .verdict-head.warn .verdict-ic{color:var(--med);border-color:var(--med-border)}
 .verdict-head.ok .verdict-ic{color:var(--ok);border-color:var(--ok-border)}
-.verdict-title{margin:0;font-size:18px;font-weight:700;letter-spacing:-0.015em;line-height:1.25}
+.verdict-title{margin:0;font-family:var(--font-heading);font-size:20px;font-weight:700;letter-spacing:-0.02em;line-height:1.2}
 .verdict-sub{
   margin:3px 0 0;
   font-size:12.5px;
@@ -633,7 +643,7 @@ svg.ic-xl{width:26px;height:26px}
   transition:color .15s;
 }
 .vtab:hover{color:var(--ink)}
-.vtab[aria-selected="true"]{color:var(--accent);font-weight:600}
+.vtab[aria-selected="true"]{color:var(--accent-text);font-weight:600}
 .vtab[aria-selected="true"]::after{
   content:"";
   position:absolute;
@@ -859,7 +869,7 @@ svg.ic-xl{width:26px;height:26px}
   text-align:left;
   white-space:nowrap;
 }
-.floc.link{color:var(--accent);cursor:pointer;text-decoration:underline}
+.floc.link{color:var(--accent-text);cursor:pointer;text-decoration:underline}
 .fprev{
   font-family:var(--mono);
   font-size:12px;
@@ -897,7 +907,8 @@ svg.ic-xl{width:26px;height:26px}
   display:inline-flex;
   align-items:center;
   gap:8px;
-  font-size:14px;
+  font-family:var(--font-heading);
+  font-size:16px;
   font-weight:600;
 }
 .code-box{
@@ -1144,7 +1155,7 @@ const CATN = {secret: 'Secrets', personal: 'Personal', custom: 'Custom', file: '
 const STEP = 40;
 const SHOWN_ITEMS = 8;
 const HIST_KEY = 'zs_history_v1';
-const THEME_KEY = 'zs_theme';
+const THEME_KEY = 'zs_theme_v3';
 
 /* Crisp Lucide-style inline SVG paths (stroke 1.8) */
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -1256,8 +1267,7 @@ function applyTheme(t) {
 (function initTheme() {
   let saved = null;
   try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
-  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  applyTheme(saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light'));
+  applyTheme(saved === 'dark' ? 'dark' : 'light');
 })();
 $('#bTheme').onclick = () => {
   const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
