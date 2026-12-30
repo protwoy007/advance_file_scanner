@@ -1,0 +1,4 @@
+{
+  "name": "Zip Scanner",
+  "description": "Find passwords, API keys, tokens and personal details in a zip file or project folder before uploading it to GitHub."
+}
