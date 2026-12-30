@@ -19,26 +19,16 @@ It reads every file, including binaries and files inside other archives, so noth
 
 ## Requirements
 
-- Python 3.8 or newer. There is nothing to install: it uses only the Python standard library.
-- Windows is the main target. macOS and Linux are supported but less tested.
-- Optional: VS Code with the `code` command on your PATH, so **Go to file** can jump to the exact line. Without it, files open in Notepad (Windows) or your default editor.
-- Optional: tkinter (included with the standard Python installer for Windows), which gives you the **Choose zip** and **Choose folder** dialogs. Without it you can paste a path or drop a zip instead.
+- Node.js 18 or newer
+- Optional: VS Code, so files open at the exact line
+- Linux only: `zenity` for the file dialogs
 
 ## Quick start
 
-1. Save `zip_scanner.py` anywhere on your computer.
-2. Open a terminal in that folder and run:
+- Windows: double-click `start.bat`
+- macOS or Linux: run `sh start.sh`
 
-   ```
-   python zip_scanner.py
-   ```
-
-   On Windows, use `py zip_scanner.py` if `python` is not recognised.
-3. Your browser opens at `http://127.0.0.1:8765`. If that port is busy, the next free one up to 8784 is used.
-4. Click **Choose zip** or **Choose folder**. The scan starts as soon as you pick.
-5. Read the results, click **Go to file** on anything flagged, fix it, and scan again.
-
-Press `Ctrl+C` in the terminal to stop the program. Its temporary files are deleted when it stops.
+Your browser opens by itself. Click **Choose folder** or **Choose zip file**. Press `Ctrl+C` in the terminal to stop.
 
 ## Using the page
 
@@ -99,36 +89,6 @@ If your original is not found, **Go to file** opens a temporary copy and tells y
 
 Findings stored in git history cannot be opened, because they live inside compressed `.git` data. See "If something is found" below.
 
-## Command line
-
-```
-python zip_scanner.py <zip or folder> [-t WORD] [--source FOLDER] [--json FILE]
-```
-
-| Option | Meaning |
-| --- | --- |
-| `-t`, `--term` | A word of your own to look for. Repeat it for more. |
-| `--source` | Original project folder, for zips. |
-| `--json` | Also write the full report to a JSON file. |
-
-Examples:
-
-```
-python zip_scanner.py C:\Users\you\Desktop\project.zip -t "Your Name" -t 01712345678
-python zip_scanner.py . --json report.json
-```
-
-Exit codes: `0` nothing serious found, `1` critical or high findings, `2` the scan could not run.
-
-Because of the exit code, you can use it as a check before pushing. Save this as `.git/hooks/pre-push` in your repository:
-
-```
-#!/bin/sh
-python /path/to/zip_scanner.py . || exit 1
-```
-
-It scans the whole folder each time, so it suits small projects best.
-
 ## What it looks for
 
 **Secrets**
@@ -170,9 +130,7 @@ SSH keys, `.env` files, key and certificate files, credentials files, password l
 - Word, Excel, PowerPoint and OpenDocument files, including text that Word has split into pieces
 - PDF text (best effort)
 - git history: loose objects and pack files, so a secret you deleted in an old commit is still found
-- very large files, read in chunks so that nothing is skipped and secrets that cross a chunk edge are still caught
-
-It uses up to 8 CPU cores. Speed depends on your computer; in testing it read roughly 10 MB of source code per second per core.
+- files up to 1 GB each
 
 ## Limits
 
@@ -204,15 +162,16 @@ This is a pattern check. It will miss some things and flag some harmless ones, s
 
 | Problem | What to do |
 | --- | --- |
-| The file dialog does not appear | tkinter is missing. Paste the path into the box, drop the zip, or install tkinter for your Python. |
-| The browser did not open | Open the address printed in the terminal. |
-| **Go to file** opens Notepad, not VS Code | Make the `code` command work in your terminal (the Windows installer has an "Add to PATH" option; on macOS run "Shell Command: Install 'code' command in PATH" from the VS Code command palette). Then restart the scanner. |
-| It says the zip is damaged | Make the zip again. |
-| `python` is not recognised on Windows | Use `py zip_scanner.py`. |
+| No file dialog | Paste the path. On Linux, install `zenity`. |
+| Browser did not open | Open the address shown in the terminal. |
+| Files open in Notepad, not VS Code | Add the `code` command to PATH, then restart. |
 
 ## Files
 
-- `zip_scanner.py`: the whole program, in one file.
+- `server.js`: local web server
+- `scanner.js`: scan engine
+- `local.js`: file dialogs and opening files
+- `public/index.html`: the page
 
 ---
 

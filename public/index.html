@@ -9,11 +9,9 @@
 <meta name="description" content="Find passwords, API keys, tokens and personal details in a zip file or project folder before uploading it to GitHub.">
 <meta property="og:title" content="__APP__">
 <meta property="og:description" content="Find passwords, API keys, tokens and personal details in a zip file or project folder before uploading it to GitHub.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
+  color-scheme:light;
   --bg:#f4f5f7;
   --surface:#ffffff;
   --soft:#f0f2f5;
@@ -23,7 +21,7 @@
   --ink:#111827;
   --ink-2:#374151;
   --text:#111827;
-  --muted:#64748b;
+  --muted:#4b5563;
   --accent:#2563eb;
   --accent-hover:#1d4ed8;
   --accent-soft:#eff6ff;
@@ -33,20 +31,20 @@
   --crit:#dc2626;
   --crit-soft:#fef2f2;
   --crit-border:#fecaca;
-  --high:#ea580c;
+  --high:#c2410c;
   --high-soft:#fff7ed;
   --high-border:#fed7aa;
   --med:#b45309;
   --med-soft:#fffbeb;
   --med-border:#fde68a;
-  --low:#4f46e5;
-  --low-soft:#eef2ff;
-  --low-border:#c7d2fe;
-  --ok:#16a34a;
+  --low:#475569;
+  --low-soft:#f1f5f9;
+  --low-border:#cbd5e1;
+  --ok:#15803d;
   --ok-soft:#f0fdf4;
   --ok-border:#bbf7d0;
-  --font-heading:'Inter',system-ui,-apple-system,sans-serif;
-  --font-body:'Inter',system-ui,-apple-system,sans-serif;
+  --font-heading:system-ui,'Segoe UI',-apple-system,sans-serif;
+  --font-body:system-ui,'Segoe UI',-apple-system,sans-serif;
   --font:var(--font-body);
   --mono:"JetBrains Mono","Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
   --r-panel:12px;
@@ -54,6 +52,7 @@
   --r-sm:6px;
 }
 [data-theme="dark"]{
+  color-scheme:dark;
   --bg:#0f1117;
   --surface:#171a22;
   --soft:#1d212b;
@@ -79,9 +78,9 @@
   --med:#fbbf24;
   --med-soft:#2a2414;
   --med-border:#5c4c20;
-  --low:#818cf8;
-  --low-soft:#1e1e36;
-  --low-border:#3d3e72;
+  --low:#a5b4c8;
+  --low-soft:#202634;
+  --low-border:#3a4558;
   --ok:#4ade80;
   --ok-soft:#14291d;
   --ok-border:#235338;
@@ -612,7 +611,7 @@ svg.ic-xl{width:26px;height:26px}
 .kpi.high .kpi-v, .kpi.high .kpi-k{color:var(--high)}
 .kpi.med .kpi-v, .kpi.med .kpi-k{color:var(--med)}
 .kpi.low .kpi-v, .kpi.low .kpi-k{color:var(--low)}
-.kpi.zero .kpi-v, .kpi.zero .kpi-k{color:var(--muted);opacity:.6}
+.kpi.zero .kpi-v, .kpi.zero .kpi-k{color:var(--muted)}
 
 /* Results View Tabs */
 .view-tabs{
@@ -712,7 +711,7 @@ svg.ic-xl{width:26px;height:26px}
   white-space:nowrap;
   transition:opacity .15s,background-color .15s,border-color .15s;
 }
-.fbtn[aria-pressed="false"]{opacity:.4}
+.fbtn[aria-pressed="false"]{color:var(--muted);text-decoration:line-through}
 .fbtn.critical[aria-pressed="true"]{color:var(--crit);border-color:var(--crit-border);background:var(--crit-soft)}
 .fbtn.high[aria-pressed="true"]{color:var(--high);border-color:var(--high-border);background:var(--high-soft)}
 .fbtn.medium[aria-pressed="true"]{color:var(--med);border-color:var(--med-border);background:var(--med-soft)}
@@ -836,7 +835,7 @@ svg.ic-xl{width:26px;height:26px}
 .fcard.open .fbody{display:block}
 .frow{
   display:grid;
-  grid-template-columns:72px minmax(150px,220px) 64px 1fr 30px;
+  grid-template-columns:86px minmax(150px,220px) 72px 1fr 30px;
   align-items:center;
   gap:12px;
   padding:9px 16px;
@@ -1013,7 +1012,7 @@ footer{
   .kpi-strip{grid-template-columns:repeat(4,1fr)}
   .kpi:nth-child(4){border-right:none}
   .kpi:nth-child(-n+4){border-bottom:1px solid var(--border)}
-  .frow{grid-template-columns:68px 1fr 56px 30px}
+  .frow{grid-template-columns:82px 1fr 68px 30px}
   .fprev{grid-column:1 / -1;white-space:normal;word-break:break-all;padding-left:2px}
 }
 @media (max-width:640px){
@@ -1047,7 +1046,6 @@ footer{
     <div class="top-actions">
       <button class="btn ghost sm" id="bHistory" type="button" title="Recent scans" aria-expanded="false"></button>
       <button class="btn ghost sm icon-only" id="bTheme" type="button" title="Toggle theme" aria-label="Toggle theme"></button>
-      <button class="btn primary sm" id="bUploadTop" type="button" title="Upload a .zip file to scan"></button>
     </div>
   </div>
 </header>
@@ -1066,7 +1064,7 @@ footer{
       <div class="dropzone" id="drop" tabindex="0" role="button" aria-label="Drop or select a zip file to scan">
         <span class="drop-ic" id="dropIcon"></span>
         <div class="drop-copy">
-          <span class="drop-title">Drop .zip or browse</span>
+          <span class="drop-title">Drop a .zip here, or click to browse</span>
           <span class="drop-sub">Up to 8 GB · Nested archives supported</span>
         </div>
       </div>
@@ -1076,14 +1074,13 @@ footer{
         <div class="path-row">
           <div class="in-wrap">
             <span class="in-ic" id="pathIcon"></span>
-            <input id="path" class="input mono-in" type="text" spellcheck="false" autocomplete="off" placeholder="Server path to .zip or folder" aria-label="Path to a zip file or folder">
+            <input id="path" class="input mono-in" type="text" spellcheck="false" autocomplete="off" placeholder="Or paste a folder or zip path" aria-label="Path to a zip file or folder">
           </div>
           <button class="btn primary" id="bscan" type="button" title="Scan path"></button>
         </div>
         <div class="pick-row">
-          <button class="btn sm" id="bzip" type="button" title="Open native zip picker (desktop only)"></button>
-          <button class="btn sm" id="bdir" type="button" title="Open native folder picker (desktop only)"></button>
-          <span class="opt-hint" id="localHint"></span>
+          <button class="btn primary" id="bzip" type="button" title="Choose a zip file on this PC"></button>
+          <button class="btn primary" id="bdir" type="button" title="Choose a project folder on this PC"></button>
         </div>
       </div>
     </div>
@@ -1101,7 +1098,7 @@ footer{
     <div class="opt-pane" id="paneTerms">
       <textarea id="terms" class="textarea" spellcheck="false" placeholder="One per line: name, phone, email, address, student ID"></textarea>
       <div class="opt-foot">
-        <label class="check"><input type="checkbox" id="remember"> Save locally</label>
+        <label class="check"><input type="checkbox" id="remember"> Remember on this PC</label>
         <span class="opt-hint">Case, spaces, dashes &amp; Bangla digits ignored · Masked</span>
       </div>
     </div>
@@ -1150,7 +1147,7 @@ const $ = s => document.querySelector(s);
 const TOKEN = '__TOKEN__';
 const SEV = ['critical', 'high', 'medium', 'low'];
 const SEVN = {critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low'};
-const SEVS = {critical: 'Crit', high: 'High', medium: 'Med', low: 'Low'};
+const SEVS = {critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low'};
 const CATN = {secret: 'Secrets', personal: 'Personal', custom: 'Custom', file: 'Files', repo: 'Repo'};
 const STEP = 40;
 const SHOWN_ITEMS = 8;
@@ -1267,7 +1264,7 @@ function applyTheme(t) {
 (function initTheme() {
   let saved = null;
   try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
-  applyTheme(saved === 'dark' ? 'dark' : 'light');
+  applyTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 })();
 $('#bTheme').onclick = () => {
   const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -1280,15 +1277,13 @@ $('#brandIcon').appendChild(icon('shieldCheck', 'ic'));
 $('#dropIcon').appendChild(icon('upload', 'ic-lg'));
 $('#pathIcon').appendChild(icon('folderSearch', 'ic-sm'));
 $('#bHistory').append(icon('history', 'ic-sm'), el('span', '', 'History'));
-$('#bUploadTop').append(icon('upload', 'ic-sm'), el('span', '', 'Upload .zip'));
 $('#bscan').append(icon('scan', 'ic-sm'), el('span', '', 'Scan'));
-$('#bzip').append(icon('fileZip', 'ic-sm'), el('span', '', 'Zip'));
-$('#bdir').append(icon('folder', 'ic-sm'), el('span', '', 'Folder'));
-$('#localHint').append(icon('info', 'ic-sm'), el('span', '', 'Native pickers require desktop'));
-$('#shieldHint').append(icon('lock', 'ic-sm'), el('span', '', 'Masked previews · Local temp only'));
+$('#bzip').append(icon('fileZip', 'ic-sm'), el('span', '', 'Choose zip file'));
+$('#bdir').append(icon('folder', 'ic-sm'), el('span', '', 'Choose folder'));
+$('#shieldHint').append(icon('lock', 'ic-sm'), el('span', '', 'Runs on this PC. Nothing is sent online.'));
 $('#histTitle').append(icon('history', 'ic-sm'), el('span', '', 'Recent scans'));
 $('#bClearHist').append(icon('trash', 'ic-sm'), el('span', '', 'Clear'));
-$('#footNote').append(icon('lock', 'ic-sm'), el('span', '', 'Pattern check · Always rotate exposed keys'));
+$('#footNote').append(icon('lock', 'ic-sm'), el('span', '', 'Change any real key that was exposed, even after deleting it.'));
 
 function setOptTabContent(id, ic, label, count) {
   const b = $('#' + id);
@@ -1296,10 +1291,10 @@ function setOptTabContent(id, ic, label, count) {
   if (count > 0) b.appendChild(el('span', 'opt-count', String(count)));
 }
 function refreshOptBadges() {
-  setOptTabContent('tabTerms', 'user', 'Custom terms', linesOf('#terms').length);
-  setOptTabContent('tabRegex', 'code', 'Custom regex', linesOf('#customRegex').length);
-  setOptTabContent('tabExclude', 'filterX', 'Exclude', linesOf('#exclude').length);
-  setOptTabContent('tabSource', 'folder', 'Source folder', $('#source').value.trim() ? 1 : 0);
+  setOptTabContent('tabTerms', 'user', 'My details', linesOf('#terms').length);
+  setOptTabContent('tabRegex', 'code', 'Patterns (regex)', linesOf('#customRegex').length);
+  setOptTabContent('tabExclude', 'filterX', 'Skip files', linesOf('#exclude').length);
+  setOptTabContent('tabSource', 'folder', 'Original folder', $('#source').value.trim() ? 1 : 0);
 }
 
 /* Idle Coverage Strip */
@@ -1441,7 +1436,7 @@ async function api(path, body) {
 }
 
 function busy(on) {
-  ['#bzip', '#bdir', '#bscan', '#bUploadTop'].forEach(s => { $(s).disabled = on; });
+  ['#bzip', '#bdir', '#bscan'].forEach(s => { $(s).disabled = on; });
 }
 
 function startStatus(text) {
@@ -1510,7 +1505,8 @@ function begin(extra) {
 }
 
 function scanPath() {
-  const p = $('#path').value.trim();
+  if ($('#bscan').disabled) return;
+  const p = $('#path').value.trim().replace(/^"|"$/g, '');
   if (!p) { toast('Enter a path or drop a .zip', 'alertTri'); return; }
   begin({path: p});
 }
@@ -1528,7 +1524,7 @@ function pick(kind) {
 }
 
 function upload(file) {
-  if (!/\.zip$/i.test(file.name)) { toast('Select a .zip file', 'alertTri'); return; }
+  if (!/\.zip$/i.test(file.name)) { toast('Drop a .zip file. For a folder, click Choose folder.', 'alertTri'); return; }
   $('#results').replaceChildren();
   $('#idleStrip').style.display = 'none';
   busy(true);
@@ -1594,7 +1590,7 @@ function buildVerdict() {
   icBox.appendChild(icon(bad ? 'alertOct' : total ? 'alertTri' : 'shieldCheck', 'ic-xl'));
 
   const copy = el('div');
-  const title = bad ? 'Action required' : total ? 'Review recommended' : 'No known patterns found';
+  const title = bad ? 'Do not upload this yet' : total ? 'Check before you upload' : 'No known patterns found';
   copy.appendChild(el('h2', 'verdict-title', title));
   const sub = el('div', 'verdict-sub');
   const target = el('span', 'verdict-target', s.label);
@@ -1658,10 +1654,10 @@ function buildTabs() {
   left.setAttribute('role', 'tablist');
   const defs = [
     ['findings', 'shield', 'Findings', report.files.length],
-    ['vendor', 'box', 'Dependencies', report.summary.vendor_files],
+    ['vendor', 'box', 'In libraries', report.summary.vendor_files],
     ['ignore', 'gitIgnore', '.gitignore', report.ignore.length],
-    ['manual', 'eye', 'Review', report.manual.length],
-    ['skipped', 'slash', 'Skipped', report.skipped.length],
+    ['manual', 'eye', 'Check by eye', report.manual.length],
+    ['skipped', 'slash', 'Not scanned', report.skipped.length],
   ];
   defs.forEach(([id, ic, label, count]) => {
     if (id !== 'findings' && !count) return;
@@ -1830,13 +1826,13 @@ function buildItemRow(f, i) {
 
   if (i.line) {
     if (f.can_open) {
-      const lb = el('button', 'floc link', 'L' + fmt(i.line));
+      const lb = el('button', 'floc link', 'Line ' + fmt(i.line));
       lb.type = 'button';
       lb.title = 'Open at line ' + fmt(i.line);
       lb.onclick = () => act(f, 'open', i.line);
       r.appendChild(lb);
     } else {
-      r.appendChild(el('span', 'floc', 'L' + fmt(i.line)));
+      r.appendChild(el('span', 'floc', 'Line ' + fmt(i.line)));
     }
   } else if (i.off !== null && i.off !== undefined) {
     r.appendChild(el('span', 'floc', 'B' + fmt(i.off)));
@@ -2081,9 +2077,9 @@ drop.addEventListener('click', () => fileIn.click());
 drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileIn.click(); } });
 ['dragenter', 'dragover'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) upload(f); });
+['dragover', 'drop'].forEach(n => window.addEventListener(n, e => e.preventDefault()));
+window.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f && !$('#bscan').disabled) upload(f); });
 fileIn.addEventListener('change', () => { if (fileIn.files[0]) upload(fileIn.files[0]); fileIn.value = ''; });
-$('#bUploadTop').onclick = () => fileIn.click();
 $('#bzip').onclick = () => pick('zip');
 $('#bdir').onclick = () => pick('folder');
 $('#bscan').onclick = scanPath;

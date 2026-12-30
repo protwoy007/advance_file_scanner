@@ -2,6 +2,7 @@ import express from "express";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
+import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,10 +16,11 @@ import {
   isValidZipFile,
   runScanJob,
 } from "./scanner.js";
+import { extractEntry, openFile, openUrl, pickPath, reveal } from "./local.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
-const HOST = "0.0.0.0";
+const HOST = "127.0.0.1";
 const TOKEN = crypto.randomBytes(24).toString("base64url");
 const TOKEN_BUF = Buffer.from(TOKEN, "utf8");
 const WORKDIR = path.join(os.tmpdir(), "zipscanner-" + crypto.randomBytes(4).toString("hex"));
@@ -58,6 +60,7 @@ function sweepOldTempDirs() {
 }
 
 process.on("exit", cleanup);
+for (const signal of ["SIGHUP", "SIGBREAK"]) process.on(signal, () => process.exit(0));
 process.on("SIGINT", () => {
   cleanup();
   process.exit(0);
@@ -126,6 +129,11 @@ function isAuthed(req) {
 
 const app = express();
 app.disable("x-powered-by");
+
+app.use((req, res, next) => {
+  if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host || "")) return res.status(403).send("Forbidden");
+  next();
+});
 
 app.get("/", (_req, res) => {
   setCommonHeaders(res);
@@ -212,10 +220,18 @@ app.post("/api/upload", async (req, res) => {
 
 app.use("/api", express.json({ limit: "1mb" }));
 
-app.post("/api/pick", (_req, res) => {
-  res.status(400).json({
-    error: "The native file dialog is not available in the web container. Drop a .zip file below or paste a path instead.",
-  });
+let picking = false;
+
+app.post("/api/pick", async (req, res) => {
+  if (picking) return res.status(409).json({ error: "A file dialog is already open." });
+  picking = true;
+  try {
+    res.json({ path: await pickPath(req.body?.kind) });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  } finally {
+    picking = false;
+  }
 });
 
 app.post("/api/scan", async (req, res) => {
@@ -284,13 +300,32 @@ app.post("/api/cancel", (req, res) => {
   res.json({ ok: true });
 });
 
-app.post("/api/open", (req, res) => {
-  const d = req.body && typeof req.body === "object" ? req.body : {};
+app.post("/api/open", async (req, res) => {
+  const d = req.body || {};
   const job = JOBS.get(String(d.job || ""));
-  if (!job) return res.status(404).json({ error: "That scan is no longer available." });
-  res.status(400).json({
-    error: "Opening files in a local editor or file manager is not available when running in the browser container. Use Copy path instead.",
-  });
+  const item = job?.files[Number(d.file)];
+  if (!item) return res.status(404).json({ error: "That file is no longer available. Scan again." });
+  const line = Number.isInteger(d.line) && d.line > 0 ? d.line : null;
+  const target = item.real || item.outer || (job.uploaded || job.kind === "folder" ? null : job.root);
+  try {
+    if (target && !fs.existsSync(target)) throw new Error("That file was moved or deleted. Scan again.");
+    if (d.action === "reveal") {
+      if (!target) throw new Error("There is no original file to show.");
+      await reveal(target);
+      return res.json({ message: "Shown in folder." });
+    }
+    if (item.real) return res.json({ message: await openFile(item.real, line) });
+    if (item.chain.length > 1 || job.kind === "folder") {
+      if (!target) throw new Error("This file is inside an archive. Extract it first.");
+      await reveal(target);
+      return res.json({ message: "This file is inside an archive, so the archive is shown." });
+    }
+    const copy = await extractEntry(job.root, item.chain[0], path.join(WORKDIR, "open", job.id, String(Number(d.file))));
+    const message = await openFile(copy, line);
+    res.json({ message: `${message} This is a temporary copy, so edit your original.` });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
 app.use((_req, res) => {
@@ -304,7 +339,20 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: err?.message || "Server error." });
 });
 
-app.listen(PORT, HOST, () => {
-  console.log(`${APP} | ${CREDIT}`);
-  console.log(`Running at http://${HOST}:${PORT}`);
-});
+function listen(port, tries) {
+  const server = http.createServer(app);
+  server.once("error", (err) => {
+    if (err.code === "EADDRINUSE" && tries > 1) return listen(port + 1, tries - 1);
+    console.error(err.message);
+    process.exit(1);
+  });
+  server.listen(port, HOST, () => {
+    const url = `http://${HOST}:${port}`;
+    console.log(`${APP} | ${CREDIT}`);
+    console.log(`Running at ${url}`);
+    console.log("Keep this window open. Press Ctrl+C to stop.");
+    if (!process.env.NO_OPEN) openUrl(url);
+  });
+}
+
+listen(PORT, 20);

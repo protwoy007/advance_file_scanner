@@ -8,7 +8,7 @@
     "dev": "node server.js",
     "build": "node --check server.js && node --check scanner.js",
     "start": "node server.js",
-    "lint": "node --check server.js && node --check scanner.js"
+    "lint": "node --check server.js && node --check scanner.js && node --check local.js"
   },
   "dependencies": {
     "express": "^5.3.0",
